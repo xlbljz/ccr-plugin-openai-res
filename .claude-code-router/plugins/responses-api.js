@@ -291,8 +291,18 @@ class ResponsesAPITransformer {
       body.user = request.user;
     }
 
+    // 处理 reasoning 参数
+    // Claude Code 发送的格式: { enabled: true/false }
+    // Responses API 需要的格式: { effort: "low"|"medium"|"high"|..., summary: "auto"|"concise"|"detailed" }
+    // 可通过 options 配置: reasoningEffort (默认 "medium"), reasoningSummary (默认 "auto")
     if (request.reasoning !== undefined) {
-      body.reasoning = request.reasoning;
+      const isEnabled = request.reasoning?.enabled === true || request.reasoning === true;
+      if (isEnabled) {
+        body.reasoning = {
+          effort: this.options?.reasoningEffort || "medium",
+          summary: this.options?.reasoningSummary || "auto"
+        };
+      }
     }
 
     if (request.modalities !== undefined) {
